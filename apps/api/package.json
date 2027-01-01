@@ -1,0 +1,24 @@
+{
+  "name": "@algohire/api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "test": "tsc -p tsconfig.test.json && node --import tsx --test tests/integration/health.test.ts"
+  },
+  "dependencies": {
+    "@algohire/config": "0.1.0",
+    "@algohire/contracts": "0.1.0",
+    "@algohire/logger": "0.1.0",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2"
+  },
+  "type": "module"
+}

@@ -1,0 +1,40 @@
+{
+  "name": "algohire",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI-powered DSA interview and technical assessment platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@types/node": "^22.20.8",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.3.0",
+    "globals": "^16.5.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.18",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.79.0"
+  },
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "dev:web": "npm run dev --workspace=@algohire/web",
+    "dev:api": "npm run dev --workspace=@algohire/api",
+    "build": "npm run build:shared && npm run build:apps",
+    "check:workers": "npm run check --workspace=@algohire/ai-worker && npm run check --workspace=@algohire/code-runner",
+    "build:shared": "npm run build --workspace=@algohire/config --workspace=@algohire/contracts --workspace=@algohire/logger --if-present",
+    "build:apps": "npm run build --workspace=@algohire/web --workspace=@algohire/api --workspace=@algohire/ai-worker --workspace=@algohire/code-runner",
+    "pretypecheck": "npm run build:shared",
+    "predev:api": "npm run build:shared",
+    "precheck:workers": "npm run build:shared",
+    "pretest": "npm run build:shared",
+    "test": "npm run test --workspace=@algohire/config --workspace=@algohire/api",
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run check:workers && npm run build"
+  }
+}
