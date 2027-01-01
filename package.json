@@ -35,6 +35,17 @@
     "precheck:workers": "npm run build:shared",
     "pretest": "npm run build:shared",
     "test": "npm run test --workspace=@algohire/config --workspace=@algohire/api",
-    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run check:workers && npm run build"
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run check:workers && npm run build",
+    "infra:up": "docker compose up -d --wait",
+    "infra:stop": "docker compose stop",
+    "infra:status": "docker compose ps",
+    "infra:down": "docker compose down",
+    "dev:ai": "npm run dev --workspace=@algohire/ai-worker",
+    "dev:runner": "npm run dev --workspace=@algohire/code-runner",
+    "predev:ai": "npm run build:shared",
+    "predev:runner": "npm run build:shared",
+    "check:queues": "npm run queue:check --workspace=@algohire/api",
+    "pretest:infra": "npm run build:shared",
+    "test:infra": "npm run test:infra --workspace=@algohire/api"
   }
 }

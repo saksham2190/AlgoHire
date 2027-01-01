@@ -61,3 +61,4 @@ export function loadEnvironment<T extends z.ZodType>(schema: T): z.output<T> {
 
   return parsed.data;
 }
+export { createQueueConnection } from "./queue-connection.js";

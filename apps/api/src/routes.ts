@@ -1,8 +1,13 @@
 import { Router } from "express";
-import healthRouter from "./modules/health/health.routes.js";
 
-const router = Router();
+import { createHealthRouter } from "./modules/health/health.routes.js";
 
-router.use(healthRouter);
+import type { ReadinessProbe } from "./modules/health/readiness.service.js";
 
-export default router;
+export function createRouter(readinessProbe: ReadinessProbe) {
+  const router = Router();
+
+  router.use(createHealthRouter(readinessProbe));
+
+  return router;
+}

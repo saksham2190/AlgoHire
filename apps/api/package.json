@@ -7,17 +7,38 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
-    "test": "tsc -p tsconfig.test.json && node --import tsx --test tests/integration/health.test.ts"
+    "test": "tsc -p tsconfig.test.json && node --import tsx --test tests/integration/health.test.ts",
+    "prisma:format": "prisma format --config prisma.config.ts",
+    "prisma:validate": "prisma validate --config prisma.config.ts",
+    "prisma:generate": "prisma generate --config prisma.config.ts",
+    "prisma:migrate": "prisma migrate dev --config prisma.config.ts",
+    "prisma:studio": "prisma studio --config prisma.config.ts",
+    "predev": "npm run prisma:generate",
+    "queue:check": "tsx src/queues/health-check.ts",
+    "prebuild": "npm run prisma:generate",
+    "pretypecheck": "npm run prisma:generate",
+    "pretest": "npm run prisma:generate",
+    "test:infra": "tsc -p tsconfig.test.json && node --import tsx --test tests/integration/infrastructure.test.ts",
+    "pretest:infra": "npm run prisma:generate",
+    "prisma:deploy": "prisma migrate deploy --config prisma.config.ts"
   },
   "dependencies": {
     "@algohire/config": "0.1.0",
     "@algohire/contracts": "0.1.0",
     "@algohire/logger": "0.1.0",
-    "express": "^5.3.0"
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "bullmq": "^5.81.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.3.0",
+    "ioredis": "^5.11.1",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
+    "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
+    "prisma": "^7.10.1",
     "supertest": "^7.3.2"
   },
   "type": "module"

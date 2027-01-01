@@ -1,19 +1,23 @@
 import express from "express";
-import router from "./routes.js";
+import { createRouter } from "./routes.js";
 
-const app = express();
+import type { ReadinessProbe } from "./modules/health/readiness.service.js";
 
-app.disable("x-powered-by");
+export function createApp(readinessProbe: ReadinessProbe) {
+  const app = express();
 
-app.use(express.json({ limit: "1mb" }));
+  app.disable("x-powered-by");
 
-app.use("/api", router);
+  app.use(express.json({ limit: "1mb" }));
 
-app.use((_req, res) => {
-  res.status(404).json({
-    success: false,
-    message: "Route not found",
+  app.use("/api", createRouter(readinessProbe));
+
+  app.use((_req, res) => {
+    res.status(404).json({
+      success: false,
+      message: "Route not found",
+    });
   });
-});
 
-export default app;
+  return app;
+}
