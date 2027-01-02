@@ -14,6 +14,11 @@ enum UserStatus {
   DISABLED
 }
 
+enum PlatformRole {
+  USER
+  ADMIN
+}
+
 enum OrganizationRole {
   OWNER
   ADMIN
@@ -21,17 +26,70 @@ enum OrganizationRole {
 }
 
 model User {
-  id          String     @id @default(uuid()) @db.Uuid
-  email       String     @unique @db.VarChar(254)
-  displayName String?    @db.VarChar(120)
-  status      UserStatus @default(ACTIVE)
+  receivedInvitations OrganizationInvitation[] @relation("InvitationRecipient")
+  createdInvitations  OrganizationInvitation[] @relation("InvitationCreator")
+
+  id              String       @id @default(uuid()) @db.Uuid
+  email           String       @unique @db.VarChar(254)
+  displayName     String?      @db.VarChar(120)
+  status          UserStatus   @default(ACTIVE)
+  platformRole    PlatformRole @default(USER)
+  emailVerifiedAt DateTime?    @db.Timestamptz(3)
 
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
-  memberships OrganizationMembership[]
+  passwordCredential PasswordCredential?
+  sessions           AuthSession[]
+  memberships        OrganizationMembership[]
 
   @@map("users")
+}
+
+model PasswordCredential {
+  userId       String @id @db.Uuid
+  passwordHash String @db.Text
+
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @db.Timestamptz(3)
+  passwordChangedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_credentials")
+}
+
+model AuthSession {
+  id     String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  lastUsedAt DateTime? @db.Timestamptz(3)
+  expiresAt  DateTime  @db.Timestamptz(3)
+  revokedAt  DateTime? @db.Timestamptz(3)
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokens RefreshToken[]
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@map("auth_sessions")
+}
+
+model RefreshToken {
+  id        String @id @default(uuid()) @db.Uuid
+  sessionId String @db.Uuid
+  tokenHash String @unique @db.Char(64)
+
+  createdAt  DateTime  @default(now()) @db.Timestamptz(3)
+  expiresAt  DateTime  @db.Timestamptz(3)
+  consumedAt DateTime? @db.Timestamptz(3)
+
+  session AuthSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
 }
 
 model Organization {
@@ -42,6 +100,7 @@ model Organization {
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
 
+  invitations OrganizationInvitation[]
   memberships OrganizationMembership[]
 
   @@map("organizations")
@@ -60,4 +119,31 @@ model OrganizationMembership {
   @@id([organizationId, userId])
   @@index([userId])
   @@map("organization_memberships")
+}
+
+enum InvitationRole {
+  ADMIN
+  RECRUITER
+}
+
+model OrganizationInvitation {
+  id              String         @id @default(uuid()) @db.Uuid
+  organizationId  String         @db.Uuid
+  invitedUserId   String         @db.Uuid
+  createdByUserId String         @db.Uuid
+  role            InvitationRole
+  tokenHash       String         @unique @db.Char(64)
+  createdAt       DateTime       @default(now()) @db.Timestamptz(3)
+  expiresAt       DateTime       @db.Timestamptz(3)
+  acceptedAt      DateTime?      @db.Timestamptz(3)
+  revokedAt       DateTime?      @db.Timestamptz(3)
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invitedUser  User         @relation("InvitationRecipient", fields: [invitedUserId], references: [id], onDelete: Restrict)
+  createdBy    User         @relation("InvitationCreator", fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, invitedUserId])
+  @@index([createdByUserId])
+  @@index([expiresAt])
+  @@map("organization_invitations")
 }
