@@ -34,7 +34,7 @@
     "predev:api": "npm run build:shared",
     "precheck:workers": "npm run build:shared",
     "pretest": "npm run build:shared",
-    "test": "npm run test --workspace=@algohire/config --workspace=@algohire/api",
+    "test": "npm run test --workspace=@algohire/config --workspace=@algohire/api --workspace=@algohire/web",
     "verify": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run check:workers && npm run build",
     "infra:up": "docker compose up -d --wait",
     "infra:stop": "docker compose stop",
