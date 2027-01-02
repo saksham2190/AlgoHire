@@ -4,6 +4,8 @@ import { PublicLayout } from "../layouts/PublicLayout";
 
 import { FoundationPage } from "../pages/public/FoundationPage";
 
+import { LandingPage } from "../pages/public/LandingPage";
+
 import { NotFoundPage } from "../pages/errors/NotFoundPage";
 
 function RouteErrorPage() {
@@ -31,6 +33,10 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
+        element: <LandingPage />,
+      },
+      {
+        path: "status",
         element: <FoundationPage />,
       },
       {

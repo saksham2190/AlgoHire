@@ -16,15 +16,25 @@ export function PublicLayout() {
 
             <span>AlgoHire</span>
           </Link>
+
+          <nav className="public-navigation" aria-label="Main navigation">
+            <a href="/#platform">Platform</a>
+
+            <a href="/#workflow">How it works</a>
+          </nav>
         </div>
       </header>
 
-      <main id="main-content" className="site-main">
+      <main id="main-content" className="site-main" tabIndex={-1}>
         <Outlet />
       </main>
 
       <footer className="site-footer">
-        <div className="container">© {new Date().getFullYear()} AlgoHire</div>
+        <div className="container footer-content">
+          <span>© {new Date().getFullYear()} AlgoHire</span>
+
+          <Link to="/status">API connectivity</Link>
+        </div>
       </footer>
     </div>
   );

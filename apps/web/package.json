@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit -p tsconfig.json && vite build",
     "preview": "vite preview",
-    "test": "tsc -p tsconfig.test.json && node --import tsx --test tests/ui.test.ts"
+    "test": "tsc -p tsconfig.test.json && node --import tsx --test tests/ui.test.ts tests/navigation.test.ts"
   },
   "dependencies": {
     "@algohire/contracts": "0.1.0",
