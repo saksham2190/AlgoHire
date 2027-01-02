@@ -14,6 +14,7 @@ import { RegisterPage } from "../pages/auth/RegisterPage";
 
 import { NotFoundPage } from "../pages/errors/NotFoundPage";
 
+import { AccountPage } from "../pages/auth/AccountPage";
 function RouteErrorPage() {
   return (
     <main className="foundation-section container">
@@ -56,6 +57,10 @@ export const router = createBrowserRouter([
           {
             path: "register",
             element: <RegisterPage />,
+          },
+          {
+            path: "account",
+            element: <AccountPage />,
           },
         ],
       },

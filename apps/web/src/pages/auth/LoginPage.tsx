@@ -1,6 +1,4 @@
-import { useState } from "react";
-
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 
 import { useForm } from "react-hook-form";
 
@@ -12,16 +10,25 @@ import { FormField } from "../../components/ui/FormField";
 
 import { PasswordField } from "../../components/ui/PasswordField";
 
+import { useAuthStore } from "../../store/auth.store";
+
+import { ApiError } from "../../services/api-client";
+
 import { loginFormSchema, type LoginFormInput } from "../../features/auth/auth.schema";
 
 export function LoginPage() {
-  const [validated, setValidated] = useState(false);
+  const login = useAuthStore((state) => state.login);
+
+  const status = useAuthStore((state) => state.status);
+
+  const busy = useAuthStore((state) => state.busy);
 
   const {
     register,
     handleSubmit,
+    setError,
     resetField,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<LoginFormInput>({
     resolver: zodResolver(loginFormSchema),
 
@@ -31,10 +38,27 @@ export function LoginPage() {
     },
   });
 
-  function onSubmit(): void {
-    resetField("password");
+  async function onSubmit(input: LoginFormInput): Promise<void> {
+    try {
+      await login(input);
 
-    setValidated(true);
+      resetField("password");
+    } catch (error) {
+      resetField("password");
+
+      setError("root", {
+        message:
+          error instanceof ApiError
+            ? error.status === 401
+              ? "Unable to sign in. Check your email and password."
+              : error.message
+            : "Unable to sign in. Please try again.",
+      });
+    }
+  }
+
+  if (status === "authenticated") {
+    return <Navigate to="/account" replace />;
   }
 
   return (
@@ -45,17 +69,7 @@ export function LoginPage() {
         <p className="muted">Sign in to your AlgoHire workspace.</p>
       </div>
 
-      <p className="auth-preview-note">
-        Development preview. Use test credentials only. Authentication will be connected in the next
-        milestone.
-      </p>
-
-      <form
-        className="auth-form"
-        noValidate
-        onChange={() => setValidated(false)}
-        onSubmit={handleSubmit(onSubmit)}
-      >
+      <form className="auth-form" noValidate onSubmit={handleSubmit(onSubmit)}>
         <FormField id="login-email" label="Email address" error={errors.email?.message}>
           <input
             {...register("email")}
@@ -76,14 +90,22 @@ export function LoginPage() {
           error={errors.password?.message}
         />
 
-        {validated && (
-          <p className="auth-notice" role="status">
-            Form validation passed. No login request was sent.
+        {errors.root?.message && (
+          <p className="field-error" role="alert">
+            {errors.root.message}
           </p>
         )}
 
-        <Button type="submit" className="auth-submit">
-          Validate sign-in
+        <Button
+          type="submit"
+          className="auth-submit"
+          disabled={isSubmitting || busy || status === "checking"}
+        >
+          {isSubmitting
+            ? "Signing in..."
+            : status === "checking"
+              ? "Checking session..."
+              : "Sign in"}
         </Button>
       </form>
 

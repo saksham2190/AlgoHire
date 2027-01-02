@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 
 import { useForm } from "react-hook-form";
 
@@ -12,16 +12,28 @@ import { FormField } from "../../components/ui/FormField";
 
 import { PasswordField } from "../../components/ui/PasswordField";
 
+import { ApiError } from "../../services/api-client";
+
+import { useAuthStore } from "../../store/auth.store";
+
+import { registerAccount } from "../../features/auth/auth.api";
+
 import { registerFormSchema, type RegisterFormInput } from "../../features/auth/auth.schema";
 
 export function RegisterPage() {
-  const [validated, setValidated] = useState(false);
+  const [accepted, setAccepted] = useState(false);
+
+  const status = useAuthStore((state) => state.status);
+
+  const busy = useAuthStore((state) => state.busy);
 
   const {
     register,
     handleSubmit,
+    setError,
+    reset,
     resetField,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<RegisterFormInput>({
     resolver: zodResolver(registerFormSchema),
 
@@ -32,10 +44,38 @@ export function RegisterPage() {
     },
   });
 
-  function onSubmit(): void {
-    resetField("password");
+  async function onSubmit(input: RegisterFormInput): Promise<void> {
+    try {
+      await registerAccount(input);
 
-    setValidated(true);
+      reset();
+
+      setAccepted(true);
+    } catch (error) {
+      resetField("password");
+
+      setError("root", {
+        message: error instanceof ApiError ? error.message : "Unable to process registration.",
+      });
+    }
+  }
+
+  if (status === "authenticated") {
+    return <Navigate to="/account" replace />;
+  }
+
+  if (accepted) {
+    return (
+      <div className="auth-heading">
+        <h1>Registration request accepted</h1>
+
+        <p className="muted">Continue to sign in with your credentials.</p>
+
+        <Link to="/login" className="button button--primary auth-submit">
+          Go to sign in
+        </Link>
+      </div>
+    );
   }
 
   return (
@@ -46,16 +86,7 @@ export function RegisterPage() {
         <p className="muted">Get started with AlgoHire.</p>
       </div>
 
-      <p className="auth-preview-note">
-        Development preview. Use test credentials only. Account creation is not connected yet.
-      </p>
-
-      <form
-        className="auth-form"
-        noValidate
-        onChange={() => setValidated(false)}
-        onSubmit={handleSubmit(onSubmit)}
-      >
+      <form className="auth-form" noValidate onSubmit={handleSubmit(onSubmit)}>
         <FormField id="register-name" label="Full name" error={errors.displayName?.message}>
           <input
             {...register("displayName")}
@@ -90,14 +121,18 @@ export function RegisterPage() {
           error={errors.password?.message}
         />
 
-        {validated && (
-          <p className="auth-notice" role="status">
-            Form validation passed. No account was created.
+        {errors.root?.message && (
+          <p className="field-error" role="alert">
+            {errors.root.message}
           </p>
         )}
 
-        <Button type="submit" className="auth-submit">
-          Validate registration
+        <Button
+          type="submit"
+          className="auth-submit"
+          disabled={isSubmitting || busy || status === "checking"}
+        >
+          {isSubmitting ? "Submitting..." : "Create account"}
         </Button>
       </form>
 

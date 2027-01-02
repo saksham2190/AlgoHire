@@ -1,6 +1,10 @@
 import { Link, Outlet } from "react-router-dom";
 
+import { useAuthStore } from "../store/auth.store";
+
 export function PublicLayout() {
+  const status = useAuthStore((state) => state.status);
+
   return (
     <div className="site-layout">
       <a className="skip-link" href="#main-content">
@@ -21,6 +25,22 @@ export function PublicLayout() {
             <a href="/#platform">Platform</a>
 
             <a href="/#workflow">How it works</a>
+
+            {status === "authenticated" ? (
+              <Link to="/account" className="button button--primary">
+                My account
+              </Link>
+            ) : status === "checking" ? (
+              <span className="muted">Checking session...</span>
+            ) : (
+              <>
+                <Link to="/login">Sign in</Link>
+
+                <Link to="/register" className="button button--primary">
+                  Create account
+                </Link>
+              </>
+            )}
           </nav>
         </div>
       </header>
