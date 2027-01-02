@@ -2,9 +2,15 @@ import { createBrowserRouter, Link } from "react-router-dom";
 
 import { PublicLayout } from "../layouts/PublicLayout";
 
+import { AuthLayout } from "../layouts/AuthLayout";
+
 import { FoundationPage } from "../pages/public/FoundationPage";
 
 import { LandingPage } from "../pages/public/LandingPage";
+
+import { LoginPage } from "../pages/auth/LoginPage";
+
+import { RegisterPage } from "../pages/auth/RegisterPage";
 
 import { NotFoundPage } from "../pages/errors/NotFoundPage";
 
@@ -38,6 +44,20 @@ export const router = createBrowserRouter([
       {
         path: "status",
         element: <FoundationPage />,
+      },
+      {
+        element: <AuthLayout />,
+
+        children: [
+          {
+            path: "login",
+            element: <LoginPage />,
+          },
+          {
+            path: "register",
+            element: <RegisterPage />,
+          },
+        ],
       },
       {
         path: "*",
